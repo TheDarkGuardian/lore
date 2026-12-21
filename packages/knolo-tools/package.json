@@ -1,0 +1,46 @@
+{
+  "name": "@knolo/tools",
+  "version": "0.2.4",
+  "type": "module",
+  "description": "Host-agnostic verified Knowledge Image query, policy, and receipt service.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TheDarkGuardian/lore.git",
+    "directory": "packages/knolo-tools"
+  },
+  "homepage": "https://github.com/TheDarkGuardian/lore#readme",
+  "bugs": {
+    "url": "https://github.com/TheDarkGuardian/lore/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepublishOnly": "npm run build",
+    "test": "npm run build && node ../../scripts/run-node-tests.mjs test"
+  },
+  "dependencies": {
+    "@knolo/core": "^6.2.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "typescript": "^5.5.0"
+  }
+}

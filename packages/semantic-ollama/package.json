@@ -1,0 +1,37 @@
+{
+  "name": "@knolo/semantic-ollama",
+  "version": "6.2.1",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TheDarkGuardian/lore.git",
+    "directory": "packages/semantic-ollama"
+  },
+  "homepage": "https://github.com/TheDarkGuardian/lore#readme",
+  "bugs": {
+    "url": "https://github.com/TheDarkGuardian/lore/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@knolo/core": "^6.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0"
+  }
+}

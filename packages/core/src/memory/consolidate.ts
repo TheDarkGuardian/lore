@@ -1,0 +1,159 @@
+import type { BuildInputDoc } from '../builder.js';
+import type { CortexV1 } from './cortex.js';
+import type { MemoryEngramV1 } from './engram.js';
+import { matchesMemoryLabels, validateMemoryLabels } from './label.js';
+import { normalizeMemoryLabel } from './label.js';
+import { normalize } from '../tokenize.js';
+
+export type ConsolidateMemoriesOptionsV1 = {
+  namespacePrefix?: string;
+  kind?: string | readonly string[];
+  labels?: string | readonly string[];
+  namespace?: string | readonly string[];
+  minImportance?: number;
+  minConfidence?: number;
+  minAgeMs?: number;
+  maxAgeMs?: number;
+  now?: number;
+};
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function ownProp(record: Record<string, unknown>, key: string): unknown {
+  return Object.prototype.hasOwnProperty.call(record, key)
+    ? record[key]
+    : undefined;
+}
+
+function validateRatioOption(value: unknown, name: string): number | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
+    throw new Error(`Memory consolidation ${name} must be a finite number between 0 and 1.`);
+  }
+  return value;
+}
+
+function validateAgeOption(value: unknown, name: string): number | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+    throw new Error(`Memory consolidation ${name} must be a non-negative finite number.`);
+  }
+  return value;
+}
+
+function validateNowOption(value: unknown, fallback: () => number): number {
+  const resolved = value === undefined ? fallback() : value;
+  if (typeof resolved !== 'number' || !Number.isFinite(resolved)) {
+    throw new Error('Memory consolidation now must be a finite number.');
+  }
+  return resolved;
+}
+
+function normalizeStringList(value: unknown, field: string): string[] {
+  if (value === undefined) return [];
+  if (typeof value === 'string') return [value];
+  if (!Array.isArray(value)) {
+    throw new Error(`Memory consolidation ${field} must be a string or string array.`);
+  }
+  const out: string[] = [];
+  for (let i = 0; i < value.length; i++) {
+    if (!Object.prototype.hasOwnProperty.call(value, i) || typeof value[i] !== 'string') {
+      throw new Error(`Memory consolidation ${field} entries must be strings.`);
+    }
+    out.push(value[i]);
+  }
+  return out;
+}
+
+export function consolidateMemories(
+  cortexOrMemories: CortexV1 | readonly MemoryEngramV1[],
+  opts: ConsolidateMemoriesOptionsV1 = {}
+): BuildInputDoc[] {
+  if (!isPlainRecord(opts)) {
+    throw new Error('Memory consolidation options must be an object.');
+  }
+  const cortex = isCortex(cortexOrMemories) ? cortexOrMemories : undefined;
+  const memories = cortex ? cortex.memories : cortexOrMemories;
+  if (!Array.isArray(memories)) {
+    throw new Error('Memory consolidation requires a cortex or memories array.');
+  }
+
+  const now = validateNowOption(
+    ownProp(opts, 'now'),
+    () => (cortex && typeof cortex.now === 'function' ? cortex.now() : Date.now())
+  );
+  const minImportance = validateRatioOption(ownProp(opts, 'minImportance'), 'minImportance');
+  const minConfidence = validateRatioOption(ownProp(opts, 'minConfidence'), 'minConfidence');
+  const minAgeMs = validateAgeOption(ownProp(opts, 'minAgeMs'), 'minAgeMs');
+  const maxAgeMs = validateAgeOption(ownProp(opts, 'maxAgeMs'), 'maxAgeMs');
+  const namespacePrefix = normalizeNamespacePrefix(ownProp(opts, 'namespacePrefix'));
+  const kindFilters = normalizeKindFilters(ownProp(opts, 'kind'));
+  const labelsFilter = validateMemoryLabels(ownProp(opts, 'labels') as string | readonly string[] | undefined);
+  const namespaceFilters = normalizeNamespaceFilters(ownProp(opts, 'namespace'));
+
+  return memories
+    .filter((memory) => {
+      if (kindFilters.length > 0 && !kindFilters.includes(normalizeKind(memory.kind))) return false;
+      if (labelsFilter.length > 0 && !matchesMemoryLabels(memory.labels, labelsFilter)) return false;
+      if (namespaceFilters.length > 0 && !matchesNamespace(memory.namespace, namespaceFilters)) return false;
+      if (minImportance !== undefined && valueOrDefault(memory.importance, 0.5) < minImportance) return false;
+      if (minConfidence !== undefined && valueOrDefault(memory.confidence, 0.5) < minConfidence) return false;
+      const ageMs = now - memory.ts;
+      if (minAgeMs !== undefined && ageMs < minAgeMs) return false;
+      if (maxAgeMs !== undefined && ageMs > maxAgeMs) return false;
+      return true;
+    })
+    .slice()
+    .sort((a, b) => a.ts - b.ts || a.id.localeCompare(b.id))
+    .map((memory) => ({
+      id: memory.id,
+      heading: `${memory.kind}: ${memory.labels.join('/')}`,
+      namespace: `${namespacePrefix}.${memory.kind}`,
+      text: memory.text,
+    }));
+}
+
+function isCortex(
+  input: CortexV1 | readonly MemoryEngramV1[]
+): input is CortexV1 {
+  return (
+    !Array.isArray(input) &&
+    typeof input === 'object' &&
+    input !== null &&
+    Object.prototype.hasOwnProperty.call(input, 'memories')
+  );
+}
+
+function normalizeNamespacePrefix(value?: unknown): string {
+  if (value !== undefined && typeof value !== 'string') {
+    throw new Error('Memory consolidation namespacePrefix must be a string.');
+  }
+  const normalized = normalizeMemoryLabel((value as string | undefined) ?? 'memory');
+  return normalized || 'memory';
+}
+
+function normalizeKindFilters(kind?: unknown): string[] {
+  const values = normalizeStringList(kind, 'kind');
+  return [...new Set(values.map(normalizeKind).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+}
+
+function normalizeNamespaceFilters(value?: unknown): string[] {
+  const values = normalizeStringList(value, 'namespace');
+  return [...new Set(values.map((entry) => normalizeMemoryLabel(entry)).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+}
+
+function normalizeKind(kind: string): string {
+  return normalize(kind).replace(/\s+/g, ' ').trim();
+}
+
+function matchesNamespace(value: string | undefined, filters: string[]): boolean {
+  if (!value) return false;
+  const normalized = normalizeMemoryLabel(value);
+  return filters.some((filter) => normalized === filter || normalized.startsWith(`${filter}.`));
+}
+
+function valueOrDefault(value: number | undefined, fallback: number): number {
+  return Number.isFinite(value) ? (value as number) : fallback;
+}

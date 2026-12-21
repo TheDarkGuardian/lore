@@ -1,0 +1,15 @@
+id: knolo
+name: Lore
+description: Read-only search, get, verify, and status for a pinned local Lore Knowledge Image.
+author: TheDarkGuardian
+url: https://github.com/TheDarkGuardian/lore
+category: search
+content:
+  - name: NPX
+    content: |
+      {
+        "command": "npx",
+        "args": ["-y", "@knolo/mcp@0.2.5", "--config", "/absolute/knolo-mcp.json"]
+      }
+    prerequisites:
+      - Node.js

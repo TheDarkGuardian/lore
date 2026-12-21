@@ -1,0 +1,41 @@
+{
+  "name": "@knolo/llamaindex",
+  "version": "6.2.1",
+  "private": false,
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "files": [
+    "src"
+  ],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TheDarkGuardian/lore.git",
+    "directory": "packages/llamaindex"
+  },
+  "homepage": "https://github.com/TheDarkGuardian/lore#readme",
+  "bugs": {
+    "url": "https://github.com/TheDarkGuardian/lore/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "scripts": {
+    "build": "node -e \"console.log('llamaindex adapter uses source exports')\"",
+    "test": "node --test test/llamaindex.test.mjs && tsc --noEmit --strict --module NodeNext --moduleResolution NodeNext --target ES2022 test/types.mts"
+  },
+  "dependencies": {
+    "@knolo/core": "^6.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0"
+  },
+  "description": "LlamaIndex-style retriever interface for KnoLo."
+}

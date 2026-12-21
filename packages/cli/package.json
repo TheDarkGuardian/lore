@@ -1,0 +1,39 @@
+{
+  "name": "@knolo/cli",
+  "version": "6.2.12",
+  "type": "module",
+  "bin": {
+    "knolo": "bin/knolo.mjs"
+  },
+  "files": [
+    "bin/",
+    "templates/"
+  ],
+  "description": "Publish, pin, and install shared Knolo knowledge, including Hub packs and skills.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TheDarkGuardian/lore.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/TheDarkGuardian/lore#readme",
+  "bugs": {
+    "url": "https://github.com/TheDarkGuardian/lore/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node -e \"console.log('cli is executable via bin/knolo.mjs')\"",
+    "test": "npm run build --prefix ../core && npm run build --prefix ../exchange && node --test test/cli.test.mjs test/registry-pages.test.mjs test/registry-lockfile.test.mjs test/publish-preflight.test.mjs test/mount.test.mjs test/receipt.test.mjs test/outdated.test.mjs test/ask.test.mjs test/kar.test.mjs test/kar-graph.test.mjs test/kar-produce.test.mjs test/hub.integration.test.mjs test/compose.test.mjs test/cortex.test.mjs test/flight.test.mjs test/skill.test.mjs test/persona.test.mjs test/setup.test.mjs test/exchange.test.mjs test/research.test.mjs test/kite.test.mjs test/unknown-command.test.mjs",
+    "test:hub": "node --test test/hub.integration.test.mjs"
+  },
+  "dependencies": {
+    "@knolo/core": "^6.2.3",
+    "@knolo/exchange": "^0.1.1"
+  },
+  "private": false
+}

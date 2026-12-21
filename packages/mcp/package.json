@@ -1,0 +1,57 @@
+{
+  "name": "@knolo/mcp",
+  "version": "0.2.5",
+  "mcpName": "io.github.TheDarkGuardian/knolo",
+  "type": "module",
+  "description": "Read-only MCP tools an agent uses on a pinned Knowledge Image.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TheDarkGuardian/lore.git",
+    "directory": "packages/mcp"
+  },
+  "homepage": "https://github.com/TheDarkGuardian/lore#readme",
+  "bugs": {
+    "url": "https://github.com/TheDarkGuardian/lore/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "bin": {
+    "knolo-mcp": "./bin/knolo-mcp.mjs"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "bin",
+    "server.json",
+    "README.md",
+    "llms-install.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm run build --workspace @knolo/tools && tsc -p tsconfig.json",
+    "test": "npm run build && node ../../scripts/run-node-tests.mjs test",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "dependencies": {
+    "@knolo/core": "^6.2.1",
+    "@knolo/tools": "^0.2.2",
+    "@modelcontextprotocol/server": "^2.3.1",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.3.1",
+    "@types/node": "^20.11.0",
+    "typescript": "^5.5.0"
+  }
+}

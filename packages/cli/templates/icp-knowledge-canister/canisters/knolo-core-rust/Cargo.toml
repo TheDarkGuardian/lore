@@ -1,0 +1,13 @@
+[package]
+name = "knolo-core-rust"
+version = "5.5.1"
+edition = "2021"
+license = "Apache-2.0"
+description = "Rust runtime support for reading and querying .knolo packs"
+repository = "https://github.com/TheDarkGuardian/lore"
+keywords = ["knolo", "knowledge-base", "retrieval", "rag"]
+categories = ["data-structures", "text-processing"]
+
+[lib]
+name = "knolo_core_rust"
+path = "src/lib.rs"
